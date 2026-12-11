@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "../../utils/supabase/server";
+import { DEMO_MODE } from "../../utils/demo/mode";
+import { DEMO_USER } from "../../utils/demo/data";
 import AdminClient from "./AdminClient";
 
 export type UserWithAreas = {
@@ -11,6 +13,10 @@ export type UserWithAreas = {
 };
 
 export default async function AdminPage() {
+  if (DEMO_MODE) {
+    return <AdminClient currentUserEmail={DEMO_USER.email} />;
+  }
+
   const supabase = await createClient();
 
   const {

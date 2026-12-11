@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "../../utils/supabase/client";
-
-const supabase = createClient();
+import { DEMO_MODE } from "../../utils/demo/mode";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -12,8 +11,14 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   async function handleLogin() {
+    if (DEMO_MODE) {
+      window.location.href = "/properties";
+      return;
+    }
+
     setLoading(true);
     setError(null);
+    const supabase = createClient();
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       setError(error.message);
@@ -49,10 +54,12 @@ export default function LoginPage() {
           <p className="pe-fee-result-kicker">Secure access</p>
           <h2 className="pe-login-form-title">Sign in</h2>
           <p className="pe-login-form-subtitle">
-            Enter your credentials to access the leads dashboard.
+            {DEMO_MODE
+              ? "Demo mode is active. Continue with the sample account; no credentials are needed."
+              : "Enter your credentials to access the leads dashboard."}
           </p>
 
-          <div className="pe-login-fields">
+          {!DEMO_MODE && <div className="pe-login-fields">
             <label className="pe-fee-field">
               <span>Email address</span>
               <input
@@ -75,7 +82,7 @@ export default function LoginPage() {
                 onKeyDown={(e) => e.key === "Enter" && handleLogin()}
               />
             </label>
-          </div>
+          </div>}
 
           {error && <p className="pe-login-error">{error}</p>}
 
@@ -84,7 +91,7 @@ export default function LoginPage() {
             onClick={handleLogin}
             disabled={loading}
           >
-            {loading ? "Signing in…" : "Sign in"}
+            {DEMO_MODE ? "Continue as demo user" : loading ? "Signing in…" : "Sign in"}
           </button>
         </div>
       </div>

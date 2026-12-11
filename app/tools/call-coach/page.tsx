@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "../../../utils/supabase/server";
+import { DEMO_MODE } from "../../../utils/demo/mode";
 import CallCoachClient from "./CallCoachClient";
 
 function deriveFirstName(email: string): string {
@@ -9,6 +10,10 @@ function deriveFirstName(email: string): string {
 }
 
 export default async function CallCoachPage() {
+  if (DEMO_MODE) {
+    return <CallCoachClient firstName="Demo" brandName="Lomond Islington" />;
+  }
+
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "../../../utils/supabase/client";
+import { DEMO_MODE } from "../../../utils/demo/mode";
 import type { ProspectRow } from "../page";
 
 const REMOVE_REASONS = [
@@ -103,6 +104,10 @@ export default function PropertyDetailClient({
   const nextId = currentIndex !== -1 && currentIndex < navList.length - 1 ? navList[currentIndex + 1] : null;
 
   async function handleSignOut() {
+    if (DEMO_MODE) {
+      window.location.href = "/login";
+      return;
+    }
     const supabase = createClient();
     await supabase.auth.signOut();
     window.location.href = "/login";
@@ -115,6 +120,12 @@ export default function PropertyDetailClient({
     const address = property.propalt_address ?? "";
 
     if (["Don't Want", "Lead Converted", "Already Instructed", "Let OA", "Withdrawn from Market"].includes(removeReason)) {
+      if (DEMO_MODE) {
+        setShowRemoveModal(false);
+        router.push(nextId ? `/properties/${nextId}` : "/properties");
+        return;
+      }
+
       const table = ["Lead Converted", "Already Instructed"].includes(removeReason)
         ? "converted_properties"
         : "excluded_properties";
@@ -143,6 +154,16 @@ export default function PropertyDetailClient({
   }
 
   async function handleNotOwner(contactCode: string) {
+    if (DEMO_MODE) {
+      const remaining = matches.filter((m) => m.contact_code !== contactCode);
+      if (remaining.length === 0) {
+        router.push(nextId ? `/properties/${nextId}` : "/properties");
+      } else {
+        setMatches(remaining);
+      }
+      return;
+    }
+
     const supabase = createClient();
     const { error } = await supabase
       .from("excluded_contacts")

@@ -1,37 +1,27 @@
 import { redirect } from "next/navigation";
 import { createClient } from "../../utils/supabase/server";
+import { DEMO_MODE } from "../../utils/demo/mode";
+import { DEMO_PROPERTY_GROUPS, DEMO_USER } from "../../utils/demo/data";
+import type { ProspectRow, PropertyGroup } from "../../utils/prospect-types";
 import PropertiesClient from "./PropertiesClient";
 
-export type ProspectRow = {
-  id: number;
-  propalt_property_id: string | null;
-  brand_id: number | null;
-  contact_type: string | null;
-  contact_code: string | null;
-  property_code: string | null;
-  branch: string | null;
-  type: string | null;
-  status: string | null;
-  reapit_address: string | null;
-  propalt_address: string | null;
-  postcode: string | null;
-  district: string | null;
-  registered: string | null;
-  name: string | null;
-  brand_name: string | null;
-  recent_reduced_price: number | null;
-  first_listed_price: number | null;
-  listed_date: string | null;
-  event_date: string | null;
-  listing_status: string | null;
-  last_sold_date: string | null;
-  similarity: number | null;
-  price: number | null;
-};
+export type { ProspectRow, PropertyGroup } from "../../utils/prospect-types";
 
-export type PropertyGroup = ProspectRow & { match_count: number };
+export const dynamic = "force-dynamic";
 
 export default async function PropertiesPage() {
+  if (DEMO_MODE) {
+    return (
+      <PropertiesClient
+        groups={DEMO_PROPERTY_GROUPS}
+        userEmail={DEMO_USER.email}
+        userId={DEMO_USER.id}
+        allowedAreas={[]}
+        isAdminOrManager
+      />
+    );
+  }
+
   const supabase = await createClient();
 
   const {

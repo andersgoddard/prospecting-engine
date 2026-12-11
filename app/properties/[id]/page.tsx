@@ -1,5 +1,7 @@
 import { redirect, notFound } from "next/navigation";
 import { createClient } from "../../../utils/supabase/server";
+import { DEMO_MODE } from "../../../utils/demo/mode";
+import { DEMO_USER, getDemoMatches } from "../../../utils/demo/data";
 import type { ProspectRow } from "../page";
 import PropertyDetailClient from "./PropertyDetailClient";
 
@@ -9,6 +11,20 @@ export default async function PropertyDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (DEMO_MODE) {
+    const matches = getDemoMatches(id);
+    if (matches.length === 0) notFound();
+
+    return (
+      <PropertyDetailClient
+        property={matches[0]}
+        matches={matches}
+        userEmail={DEMO_USER.email}
+        isAdminOrManager
+      />
+    );
+  }
+
   const supabase = await createClient();
 
   const {

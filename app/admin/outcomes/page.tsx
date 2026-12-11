@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "../../../utils/supabase/server";
+import { DEMO_MODE } from "../../../utils/demo/mode";
+import { DEMO_OUTCOMES, DEMO_USER } from "../../../utils/demo/data";
 import OutcomesClient from "./OutcomesClient";
 
 export type OutcomeRecord = {
@@ -20,6 +22,16 @@ export type OutcomeRecord = {
 };
 
 export default async function OutcomesPage() {
+  if (DEMO_MODE) {
+    return (
+      <OutcomesClient
+        outcomes={DEMO_OUTCOMES}
+        currentUserEmail={DEMO_USER.email}
+        readOnly
+      />
+    );
+  }
+
   const supabase = await createClient();
 
   const {

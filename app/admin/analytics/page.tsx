@@ -1,6 +1,12 @@
 import { redirect } from "next/navigation";
 import { createClient as createServerClient } from "../../../utils/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { DEMO_MODE } from "../../../utils/demo/mode";
+import {
+  DEMO_UNCLICKED_PROPERTIES,
+  DEMO_USER,
+  DEMO_USER_STATS,
+} from "../../../utils/demo/data";
 import AnalyticsClient from "./AnalyticsClient";
 
 export type UserStat = {
@@ -24,6 +30,16 @@ export type UnclickedProperty = {
 };
 
 export default async function AnalyticsPage() {
+  if (DEMO_MODE) {
+    return (
+      <AnalyticsClient
+        userStats={DEMO_USER_STATS}
+        unclickedProperties={DEMO_UNCLICKED_PROPERTIES}
+        currentUserEmail={DEMO_USER.email}
+      />
+    );
+  }
+
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");

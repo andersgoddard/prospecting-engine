@@ -1,10 +1,22 @@
 import { redirect } from "next/navigation";
 import { createClient } from "../../../utils/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { DEMO_MODE } from "../../../utils/demo/mode";
+import { DEMO_USER, DEMO_USERS } from "../../../utils/demo/data";
 import type { UserWithAreas } from "../page";
 import UsersClient from "./UsersClient";
 
 export default async function UsersPage() {
+  if (DEMO_MODE) {
+    return (
+      <UsersClient
+        users={DEMO_USERS}
+        currentUserEmail={DEMO_USER.email}
+        readOnly
+      />
+    );
+  }
+
   const supabase = await createClient();
 
   const {

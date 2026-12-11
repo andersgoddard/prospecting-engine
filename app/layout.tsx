@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Manrope } from "next/font/google";
+import { DEMO_MODE } from "../utils/demo/mode";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -34,7 +35,24 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className={`${manrope.variable} min-h-full flex flex-col`}>{children}</body>
+      <body className={`${manrope.variable} min-h-full flex flex-col`}>
+        {DEMO_MODE && (
+          <div
+            role="status"
+            style={{
+              background: "#fff4d6",
+              color: "#704d00",
+              fontSize: 13,
+              fontWeight: 600,
+              padding: "8px 16px",
+              textAlign: "center",
+            }}
+          >
+            Demo mode — sample data only; changes are not saved to Supabase.
+          </div>
+        )}
+        {children}
+      </body>
     </html>
   );
 }

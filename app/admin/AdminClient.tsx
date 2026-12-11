@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "../../utils/supabase/client";
+import { DEMO_MODE } from "../../utils/demo/mode";
 import Reveal from "../components/reveal";
 
 export default function AdminClient({
@@ -9,6 +10,10 @@ export default function AdminClient({
   currentUserEmail: string;
 }) {
   async function handleSignOut() {
+    if (DEMO_MODE) {
+      window.location.href = "/login";
+      return;
+    }
     const supabase = createClient();
     await supabase.auth.signOut();
     window.location.href = "/login";

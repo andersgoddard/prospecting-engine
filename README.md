@@ -1,5 +1,30 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Run locally with sample data
+
+The app has a self-contained demo mode, so you can explore the property dashboard and admin screens without configuring Supabase.
+
+1. Copy the example environment file:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+2. Install dependencies and start the development server:
+
+   ```powershell
+   npm ci --script-shell=powershell.exe
+   npm run dev --script-shell=powershell.exe
+   ```
+
+   The PowerShell script-shell option avoids command parsing issues when the project path contains `&`.
+
+3. Open [http://localhost:3000](http://localhost:3000) and choose **Continue as demo user** on the sign-in page.
+
+Demo mode uses fictional property and user records. Dashboard changes stay in local state or are read-only and are not written to Supabase. It is controlled by `NEXT_PUBLIC_DEMO_MODE=true`.
+
+To use a Supabase project instead, set `NEXT_PUBLIC_DEMO_MODE=false` and provide `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and (for admin user invitations) `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
+
 ## Getting Started
 
 First, run the development server:

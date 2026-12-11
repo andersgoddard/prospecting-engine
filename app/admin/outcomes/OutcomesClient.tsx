@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { createClient } from "../../../utils/supabase/client";
+import { DEMO_MODE } from "../../../utils/demo/mode";
 import type { OutcomeRecord } from "./page";
 
 type ReasonFilter = "all" | "Lead Converted" | "Already Instructed" | "excluded";
@@ -51,6 +52,10 @@ export default function OutcomesClient({
   const [saveErrors, setSaveErrors] = useState<Record<string, string>>({});
 
   async function handleSignOut() {
+    if (DEMO_MODE) {
+      window.location.href = "/login";
+      return;
+    }
     const supabase = createClient();
     await supabase.auth.signOut();
     window.location.href = "/login";
@@ -61,6 +66,11 @@ export default function OutcomesClient({
   }
 
   async function handleReclassify(id: string) {
+    if (DEMO_MODE) {
+      setRecords((prev) => prev.map((r) => (r.id === id ? { ...r, reason: "Lead Converted" } : r)));
+      setExpandedId(null);
+      return;
+    }
     const supabase = createClient();
     const { error } = await supabase
       .from("converted_properties")
@@ -76,6 +86,10 @@ export default function OutcomesClient({
   }
 
   async function handleReintroduce(id: string) {
+    if (DEMO_MODE) {
+      setRecords((prev) => prev.filter((r) => r.id !== id));
+      return;
+    }
     const supabase = createClient();
     const { error } = await supabase.from("excluded_properties").delete().eq("id", id);
     if (error) {
@@ -89,6 +103,11 @@ export default function OutcomesClient({
   async function handleSave(id: string) {
     const record = records.find((r) => r.id === id);
     if (!record) return;
+    if (DEMO_MODE) {
+      setSavedId(id);
+      setTimeout(() => setSavedId((prev) => (prev === id ? null : prev)), 2500);
+      return;
+    }
     setSavingId(id);
     setSavedId(null);
     const supabase = createClient();

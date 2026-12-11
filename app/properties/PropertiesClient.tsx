@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { createClient } from "../../utils/supabase/client";
+import { DEMO_MODE } from "../../utils/demo/mode";
 import type { PropertyGroup } from "./page";
 
 function fmtDate(val: string | null) {
@@ -193,6 +194,7 @@ export default function PropertiesClient({
   }, []);
 
   function logEvent(eventType: "view" | "important" | "unimportant", propertyId: string, brandId: number) {
+    if (DEMO_MODE) return;
     const supabase = createClient();
     supabase.from("property_events").insert({ user_id: userId, brand_id: brandId, property_id: propertyId, event_type: eventType }).then();
   }
@@ -220,6 +222,12 @@ export default function PropertiesClient({
     if (!removeModal || !removeReason) return;
     const { id: propId } = removeModal;
     if (["Don't Want", "Lead Converted", "Already Instructed"].includes(removeReason)) {
+      if (DEMO_MODE) {
+        setRemovedIds((prev) => new Set(prev).add(propId));
+        setRemoveModal(null);
+        return;
+      }
+
       const table = ["Lead Converted", "Already Instructed"].includes(removeReason)
         ? "converted_properties"
         : "excluded_properties";
@@ -337,6 +345,10 @@ export default function PropertiesClient({
   }
 
   async function handleSignOut() {
+    if (DEMO_MODE) {
+      window.location.href = "/login";
+      return;
+    }
     const supabase = createClient();
     await supabase.auth.signOut();
     window.location.href = "/login";

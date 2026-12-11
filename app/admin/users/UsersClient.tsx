@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "../../../utils/supabase/client";
+import { DEMO_MODE } from "../../../utils/demo/mode";
 import type { UserWithAreas } from "../page";
 
 export default function UsersClient({
@@ -28,8 +29,6 @@ export default function UsersClient({
     failed: { email: string; error: string }[];
   } | null>(null);
 
-  const supabase = createClient();
-
   function fmtRelative(val: string | null) {
     if (!val) return "Never logged in";
     const diffDays = Math.floor((Date.now() - new Date(val).getTime()) / 86400000);
@@ -42,7 +41,10 @@ export default function UsersClient({
   }
 
   async function handleSignOut() {
-    await supabase.auth.signOut();
+    if (!DEMO_MODE) {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+    }
     window.location.href = "/login";
   }
 
@@ -51,6 +53,7 @@ export default function UsersClient({
   }
 
   async function addArea(userId: string) {
+    if (DEMO_MODE) return;
     const raw = (addInputs[userId] ?? "").trim().toUpperCase();
     if (!raw) return;
 
@@ -63,6 +66,7 @@ export default function UsersClient({
     setErrors((prev) => ({ ...prev, [userId]: "" }));
     setAddInputs((prev) => ({ ...prev, [userId]: "" }));
 
+    const supabase = createClient();
     const { error } = await supabase
       .from("user_postcode_areas")
       .insert({ user_id: userId, postcode_area: raw });
@@ -93,6 +97,7 @@ export default function UsersClient({
   }
 
   async function handleInvite(users: { email: string; postcodes: string[] }[]) {
+    if (DEMO_MODE) return;
     if (users.length === 0) return;
     setInviting(true);
     setInviteResult(null);
@@ -121,6 +126,7 @@ export default function UsersClient({
   }
 
   async function removeArea(userId: string, area: string) {
+    if (DEMO_MODE) return;
     setUsers((prev) =>
       prev.map((u) =>
         u.user_id === userId
@@ -129,6 +135,7 @@ export default function UsersClient({
       )
     );
 
+    const supabase = createClient();
     await supabase
       .from("user_postcode_areas")
       .delete()

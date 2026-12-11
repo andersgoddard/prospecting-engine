@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DEMO_MODE } from "../../../utils/demo/mode";
 
 function ChevronIcon() {
   return (
@@ -138,6 +139,10 @@ export default function CallCoachClient({
   }
 
   async function handleSignOut() {
+    if (DEMO_MODE) {
+      window.location.href = "/login";
+      return;
+    }
     const { createClient } = await import("../../../utils/supabase/client");
     const supabase = createClient();
     await supabase.auth.signOut();

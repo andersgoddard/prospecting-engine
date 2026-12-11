@@ -4,11 +4,15 @@ import { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { use } from "react";
+import { DEMO_MODE } from "../../utils/demo/mode";
+import { DEMO_LEGACY_LISTINGS, DEMO_LEGACY_PROPERTY } from "../../utils/demo/data";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+const supabase = DEMO_MODE
+  ? null
+  : createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
 
 type Property = {
   property_id: string;
@@ -64,6 +68,18 @@ export default function PropertyDetailPage({
 
   useEffect(() => {
     async function load() {
+      if (DEMO_MODE) {
+        if (id === DEMO_LEGACY_PROPERTY.property_id) {
+          setProperty(DEMO_LEGACY_PROPERTY);
+          setNotes(DEMO_LEGACY_PROPERTY.notes ?? "");
+          setStatus(DEMO_LEGACY_PROPERTY.status ?? "new");
+          setListings(DEMO_LEGACY_LISTINGS);
+        }
+        setLoading(false);
+        return;
+      }
+
+      if (!supabase) return;
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { window.location.href = "/login"; return; }
 
@@ -89,10 +105,12 @@ export default function PropertyDetailPage({
 
   async function handleSave() {
     setSaving(true);
-    await supabase
-      .from("properties")
-      .update({ notes, status, updated_at: new Date().toISOString() })
-      .eq("property_id", id);
+    if (supabase) {
+      await supabase
+        .from("properties")
+        .update({ notes, status, updated_at: new Date().toISOString() })
+        .eq("property_id", id);
+    }
     setSaving(false);
     setSavedMsg(true);
     setTimeout(() => setSavedMsg(false), 2500);
@@ -192,7 +210,12 @@ export default function PropertyDetailPage({
               <div className="pe-fee-form-panel" style={{ padding: 36 }}>
                 <div className="pe-fee-panel-heading">
                   <h2>Progress this lead</h2>
-                  <p>Update the status and add notes. Changes are saved to the shared database — everyone on the team sees this.</p>
+                  <p>
+                    Update the status and add notes.{" "}
+                    {DEMO_MODE
+                      ? "Changes are only kept in this browser session."
+                      : "Changes are saved to the shared database — everyone on the team sees this."}
+                  </p>
                 </div>
 
                 {/* Status */}

@@ -4,6 +4,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { createClient } from "../../../utils/supabase/client";
+import { DEMO_MODE } from "../../../utils/demo/mode";
 import type { UserStat, UnclickedProperty } from "./page";
 
 type SortKey = "last_sign_in_at" | "views_30d" | "views_total" | "important_count" | "email";
@@ -72,6 +73,10 @@ export default function AnalyticsClient({
   }, [agentDropdownOpen]);
 
   async function handleSignOut() {
+    if (DEMO_MODE) {
+      window.location.href = "/login";
+      return;
+    }
     const supabase = createClient();
     await supabase.auth.signOut();
     window.location.href = "/login";
